@@ -48,3 +48,20 @@ def test_bad_inputs():
         stats.poisson_ci(2.5)
     with pytest.raises(ValueError, match="mark at least one square"):
         stats.density(3, 0)
+
+
+def test_dispersion_spots_clumping():
+    even = stats.dispersion([5, 4, 6, 5, 5, 4, 6, 5])
+    clumped = stats.dispersion([0, 0, 0, 22, 0, 0, 18, 0])
+    assert even[0] < 1 and even[1] > 0.5
+    assert clumped[0] > 5 and clumped[1] < 1e-6
+    assert stats.dispersion([3]) is None
+    assert stats.dispersion([0, 0, 0]) is None
+
+
+def test_dispersion_p_value_against_scipy():
+    # statistic 32 / 4 = 8 on 7 df, chi2.sf(8, 7) = 0.33259 from scipy
+    idx, p_clumped, p_even = stats.dispersion([2, 6, 2, 6, 2, 6, 2, 6])
+    assert idx == pytest.approx(8 / 7)
+    assert p_clumped == pytest.approx(0.33259, abs=1e-4)
+    assert p_clumped + p_even == pytest.approx(1.0)

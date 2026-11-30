@@ -80,3 +80,23 @@ def density(n, volume_ml, conf=0.95):
         raise ValueError("no volume counted yet, mark at least one square as done")
     lo, hi = poisson_ci(n, conf)
     return n / volume_ml, lo / volume_ml, hi / volume_ml
+
+
+def dispersion(counts):
+    """Index of dispersion test for counts per square.
+
+    Returns (index, p_clumped, p_even). The index is the variance over the mean and
+    is near 1 for a well mixed sample. A small p_clumped means the organisms are
+    clumped (badly mixed chamber, or colonies counted as single cells), so the
+    Poisson interval is too narrow.
+    """
+    n = len(counts)
+    if n < 2:
+        return None
+    mean = sum(counts) / n
+    if mean == 0:
+        return None
+    stat = sum((c - mean) ** 2 for c in counts) / mean
+    df = n - 1
+    below = gamma_p(df / 2, stat / 2)
+    return stat / df, 1.0 - below, below
