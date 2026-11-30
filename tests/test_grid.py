@@ -38,7 +38,7 @@ def test_real_captures_agree():
         found.append((math.degrees(a), p))
     (a0, p0), (a1, p1) = found
     assert abs(a0 - a1) < 0.1
-    assert p0 == pytest.approx(p1, rel=0.02)
+    assert p0 == pytest.approx(p1, rel=0.005)
     # 0.25 mm squares at about 0.53 um per px of the 640 px analysis frame... x2
     assert 225 < p0 < 245
 
@@ -91,4 +91,4 @@ def test_small_views_never_give_half_the_pitch(name, box):
     x, y, w, h = box
     crop = real(name)[y:y + h, x:x + w]
     p, _ = grid.estimate_pitch(crop, grid.estimate_angle(crop))
-    assert p is None or p == pytest.approx(235.3, rel=0.02)
+    assert p is None or p == pytest.approx(236.5, rel=0.005)

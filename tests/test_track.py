@@ -126,7 +126,7 @@ def test_follows_a_pan_over_a_real_capture():
     frames = [cv2.warpAffine(img, np.float32([[1, 0, -x], [0, 1, -y]]), (w, h), flags=cv2.INTER_LINEAR)
               for x, y in path]
     lat = grid.calibrate(frames[:4])
-    assert lat.pitch == pytest.approx(235.3, rel=0.02)
+    assert lat.pitch == pytest.approx(236.8, rel=0.003)
     tr = track.Tracker(lat, w, h)
     errs = []
     for (x, y), f in zip(path, frames):

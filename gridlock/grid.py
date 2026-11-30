@@ -149,9 +149,13 @@ def _sharpness(img, angle):
 
 def estimate_angle(img):
     """Lattice angle in radians, in [-45, 45) degrees, from the sharpest projection."""
-    small = cv2.resize(img, (img.shape[1] // 2, img.shape[0] // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
-    best = max(np.arange(-45.0, 45.0, 1.0), key=lambda a: _sharpness(small, math.radians(a)))
-    for span, step, src in ((1.5, 0.1, small), (0.15, 0.01, img.astype(np.float32))):
+    full = img.astype(np.float32)
+    half = cv2.resize(full, (img.shape[1] // 2, img.shape[0] // 2), interpolation=cv2.INTER_AREA)
+    quarter = cv2.resize(half, (img.shape[1] // 4, img.shape[0] // 4), interpolation=cv2.INTER_AREA)
+    # a sweep is cheap at quarter size, and each finer step only searches around
+    # the last, which keeps the whole search near 0.2 s
+    best = max(np.arange(-45.0, 45.0, 1.5), key=lambda a: _sharpness(quarter, math.radians(a)))
+    for span, step, src in ((2.0, 0.2, half), (0.2, 0.02, half), (0.03, 0.01, full)):
         best = max(np.arange(best - span, best + span + step / 2, step),
                    key=lambda a: _sharpness(src, math.radians(a)))
     return math.radians(((best + 45.0) % 90.0) - 45.0)
@@ -222,9 +226,13 @@ def line_positions(e, centres, min_rel=0.2):
             clusters[-1].append(i)
         else:
             clusters.append([i])
+    nz = np.flatnonzero(e)
     pos = []
     for cl in clusters:
         lo, hi = max(0, cl[0] - r), min(len(e), cl[-1] + r + 1)
+        # a line cut off by the frame edge has its centre pulled inwards
+        if lo <= nz[0] or hi > nz[-1]:
+            continue
         w = e[lo:hi]
         pos.append(float(np.sum(w * centres[lo:hi]) / np.sum(w)))
     return pos
