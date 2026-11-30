@@ -191,9 +191,12 @@ def estimate_pitch(img, angle, min_px=12.0):
         if not up:
             break
         best = max(up)
-    score = _period_score(energies, best)
+    # the periodogram always returns something, so a pitch only counts when two
+    # separate lines on one axis agree with it
     fit = _fit_pitch(energies, best)
-    return (fit if fit is not None else best), score
+    if fit is None:
+        return None, 0.0
+    return fit, _period_score(energies, fit)
 
 
 def line_positions(e, centres, min_rel=0.2):
@@ -223,20 +226,26 @@ def line_positions(e, centres, min_rel=0.2):
 
 def _fit_pitch(energies, guess):
     # least squares over every line on both axes: pos = phase_axis + k * pitch,
-    # which is much tighter than the periodogram when only 2 or 3 lines show
+    # which is much tighter than the periodogram when only 2 or 3 lines show.
+    # each line's k comes from the periodogram's own phase, so a stray peak from
+    # an organism is an outlier rather than the reference
     rows, ys = [], []
     for ax, (e, centres) in enumerate(energies):
-        pos = line_positions(e, centres)
-        if len(pos) < 2:
+        c = _coeff(e, centres, guess)
+        phase = -math.atan2(c.imag, c.real) * guess / (2 * math.pi)
+        kept = []
+        for y in line_positions(e, centres):
+            k = round((y - phase) / guess)
+            if abs(y - phase - k * guess) <= 0.08 * guess:
+                kept.append((k, y))
+        if len({k for k, _ in kept}) < 2:
             continue
-        ks = np.rint((np.array(pos) - pos[0]) / guess)
-        if len(set(ks.tolist())) < 2:
-            continue
-        for k, y in zip(ks, pos):
+        for k, y in kept:
             rows.append([k, 1.0 if ax == 0 else 0.0, 1.0 if ax == 1 else 0.0])
             ys.append(y)
-    if len(ys) < 3:
+    if not ys:
         return None
+    # two lines on one axis already fix the pitch exactly
     sol, *_ = np.linalg.lstsq(np.array(rows), np.array(ys), rcond=None)
     pitch = float(sol[0])
     return pitch if abs(pitch - guess) < 0.05 * guess else None
