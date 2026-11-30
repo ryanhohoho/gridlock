@@ -1,4 +1,5 @@
 import os
+import time
 
 import numpy as np
 import pytest
@@ -161,3 +162,17 @@ def test_per_ml_format():
     assert app.per_ml(49512.0) == "49,500"
     assert app.per_ml(12.34) == "12.3"
     assert app.per_ml(0.012345) == "0.0123"
+
+
+def test_threaded_calibration_keeps_frames_coming(tmp_path):
+    src = sources.SimSource(FR, seed=5, drive=True, start=(1130.0, 1380.0))
+    s = session.Session(FR, str(tmp_path / "s"))
+    a = app.App(src, s, threaded=True)
+    t0 = time.perf_counter()
+    while a.mode == "calibrate" and time.perf_counter() - t0 < 20:
+        t = time.perf_counter()
+        a.step(src.read())
+        # a frame never waits on the calibration
+        assert time.perf_counter() - t < 0.15
+    assert a.mode != "calibrate"
+    a.close()

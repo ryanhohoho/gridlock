@@ -64,7 +64,7 @@ def cmd_count(args):
     print(f"session folder {s.folder}", flush=True)
     if plan:
         print(f"plan seed {seed}: " + ", ".join(t.label for t in plan), flush=True)
-    a = app.App(src, s, plan=plan)
+    a = app.App(src, s, plan=plan, threaded=True)
     app.run(a)
     print(s.save_report(), end="")
 

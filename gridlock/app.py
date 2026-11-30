@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -37,7 +38,7 @@ KEYS = "[click] mark  [right click] remove  [1-9] kind  [d] done  [u] undo  [spa
 
 
 class App:
-    def __init__(self, source, session, plan=(), analysis_width=640):
+    def __init__(self, source, session, plan=(), analysis_width=640, threaded=False):
         self.source = source
         self.session = session
         self.chamber = session.chamber
@@ -61,6 +62,10 @@ class App:
         self.panel = None
         self.view_px = (0, 0)               # size of the live view in the window
         self._marks = None                # cached (n, 3) array for the map
+        # a calibration takes most of a second, so the window runs it on a worker
+        # thread and keeps showing frames. tests run it inline to stay repeatable
+        self._pool = ThreadPoolExecutor(1) if threaded else None
+        self._pending = None
 
     # frames
 
@@ -88,9 +93,17 @@ class App:
     def _calibrate(self, gray):
         if self.frames % 2 == 0:
             self.recent.append(gray)
-        if self.frames % CALIBRATE_EVERY or len(self.recent) < CALIBRATE_FRAMES:
-            return
-        lattice = grid.calibrate(list(self.recent))
+        if self._pending is not None:
+            if not self._pending.done():
+                return
+            lattice, self._pending = self._pending.result(), None
+        else:
+            if self.frames % CALIBRATE_EVERY or len(self.recent) < CALIBRATE_FRAMES:
+                return
+            if self._pool is not None:
+                self._pending = self._pool.submit(grid.calibrate, list(self.recent))
+                return
+            lattice = grid.calibrate(list(self.recent))
         if lattice is None:
             return
         self.lattice = lattice
@@ -111,6 +124,7 @@ class App:
 
     def recalibrate(self):
         self.mode = "calibrate"
+        self._pending = None
         self.recent.clear()
         self.tracker = None
         self.state = None
@@ -261,6 +275,11 @@ class App:
         square = self.chamber.label(*self.session.square_of(x, y)) if here else ""
         self.session.add_capture(name, x, y, square, st.focus if st else 0.0, here is not None)
         self.say(f"saved {name}" + (f" at {square}" if square else ", position unknown"))
+
+    def close(self):
+        if self._pool is not None:
+            self._pool.shutdown(wait=False, cancel_futures=True)
+        self.source.close()
 
     def say(self, msg):
         self.msg, self.msg_t = msg, time.time()
@@ -484,5 +503,5 @@ def run(app, title="gridlock", size=(1400, 820), max_frames=None):
     finally:
         pool_pop(pool)
         cv2.destroyAllWindows()
-        app.source.close()
+        app.close()
     return n
