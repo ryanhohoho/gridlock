@@ -80,3 +80,15 @@ def test_lattice_rotation_round_trip():
     lat = grid.Lattice(math.radians(12.0), 100.0)
     du, dv = lat.to_lattice(3.0, -4.0)
     assert lat.to_image(du, dv) == pytest.approx((3.0, -4.0))
+
+
+@pytest.mark.parametrize("name", ["fr-protist.jpg", "fr-diatom.jpg"])
+@pytest.mark.parametrize("box", [(0, 0, 400, 320), (120, 96, 400, 320), (240, 192, 400, 320),
+                                 (0, 0, 500, 400), (100, 50, 320, 256)])
+def test_small_views_never_give_half_the_pitch(name, box):
+    # with two lines in view, half the pitch fits them too, so a crop either
+    # finds the real pitch or nothing
+    x, y, w, h = box
+    crop = real(name)[y:y + h, x:x + w]
+    p, _ = grid.estimate_pitch(crop, grid.estimate_angle(crop))
+    assert p is None or p == pytest.approx(235.3, rel=0.02)

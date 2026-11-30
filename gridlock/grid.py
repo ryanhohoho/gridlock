@@ -171,11 +171,11 @@ def estimate_pitch(img, angle, min_px=12.0):
     """
     pr = Projector(img.shape[1], img.shape[0], angle)
     energies = []
-    span = 1e9
+    spans = []
     for halves, (_, _, _, valid, centres) in zip(pr.profiles(img), pr.axes):
         energies.append((line_energy(halves.mean(axis=0), valid), centres))
-        span = min(span, float(valid.sum()))
-    max_px = span / 1.8
+        spans.append(float(valid.sum()))
+    max_px = min(spans) / 1.8
     if max_px <= min_px:
         return None, 0.0
     cand = np.geomspace(min_px, max_px, 800)
@@ -191,6 +191,12 @@ def estimate_pitch(img, angle, min_px=12.0):
         if not up:
             break
         best = max(up)
+    # half the pitch fits two lines just as well, it only shows as an empty
+    # slot halfway between them, so double up until every slot has a line
+    while _empty_slots(energies, best) and 2 * best <= max(spans) / 1.05:
+        best *= 2
+    if _empty_slots(energies, best):
+        return None, 0.0
     # the periodogram always returns something, so a pitch only counts when two
     # separate lines on one axis agree with it
     fit = _fit_pitch(energies, best)
@@ -224,6 +230,37 @@ def line_positions(e, centres, min_rel=0.2):
     return pos
 
 
+def _matched_lines(e, centres, pitch):
+    """(k, position) of each line that sits on the lattice the periodogram phase gives."""
+    c = _coeff(e, centres, pitch)
+    phase = -math.atan2(c.imag, c.real) * pitch / (2 * math.pi)
+    kept = []
+    for y in line_positions(e, centres):
+        k = round((y - phase) / pitch)
+        if abs(y - phase - k * pitch) <= 0.08 * pitch:
+            kept.append((k, y))
+    return phase, kept
+
+
+def _empty_slots(energies, pitch, tol=0.05, min_rel=0.2):
+    """True when, on an axis with lines, a line the pitch predicts inside the frame is not there."""
+    for e, centres in energies:
+        phase, kept = _matched_lines(e, centres, pitch)
+        if len({k for k, _ in kept}) < 2:
+            continue
+        step = centres[1] - centres[0]
+        ref = float(np.median([e[min(len(e) - 1, max(0, int(round((y - centres[0]) / step))))] for _, y in kept]))
+        k = math.ceil((centres[0] + tol * pitch - phase) / pitch)
+        while phase + k * pitch <= centres[-1] - tol * pitch:
+            y = phase + k * pitch
+            i0 = int(np.searchsorted(centres, y - tol * pitch))
+            i1 = int(np.searchsorted(centres, y + tol * pitch)) + 1
+            if i1 <= i0 or float(e[i0:i1].max()) < min_rel * ref:
+                return True
+            k += 1
+    return False
+
+
 def _fit_pitch(energies, guess):
     # least squares over every line on both axes: pos = phase_axis + k * pitch,
     # which is much tighter than the periodogram when only 2 or 3 lines show.
@@ -231,13 +268,7 @@ def _fit_pitch(energies, guess):
     # an organism is an outlier rather than the reference
     rows, ys = [], []
     for ax, (e, centres) in enumerate(energies):
-        c = _coeff(e, centres, guess)
-        phase = -math.atan2(c.imag, c.real) * guess / (2 * math.pi)
-        kept = []
-        for y in line_positions(e, centres):
-            k = round((y - phase) / guess)
-            if abs(y - phase - k * guess) <= 0.08 * guess:
-                kept.append((k, y))
+        _, kept = _matched_lines(e, centres, guess)
         if len({k for k, _ in kept}) < 2:
             continue
         for k, y in kept:
