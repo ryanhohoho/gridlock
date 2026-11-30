@@ -105,6 +105,9 @@ class Tracker:
         self.focus_hist = deque(maxlen=150)
         self.keyframes = OrderedDict()
         self.frames = 0
+        # a fresh tracker starts anywhere, so the first line on each axis is taken
+        # whatever correction it asks for
+        self.acquired = [False, False]
 
     @property
     def pitch(self):
@@ -173,7 +176,8 @@ class Tracker:
             pos = self.u if k == 0 else self.v
             # a line at local phase means pos + phase is a multiple of the pitch
             corr = grid.wrap(-fix.phase - pos, self.pitch)
-            if abs(corr) <= SNAP_MAX * self.pitch:
+            if abs(corr) <= SNAP_MAX * self.pitch or not self.acquired[k]:
+                self.acquired[k] = True
                 if k == 0:
                     self.u += corr
                 else:

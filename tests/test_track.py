@@ -96,3 +96,15 @@ def test_keyframes_stay_capped(monkeypatch):
     path = sim.sweep(FR, 120, seed=3, slews=False, speed_um_s=600)
     _, _, tr = run(s, lat, path)
     assert len(tr.keyframes) <= 5
+
+
+def test_first_line_is_taken_from_anywhere():
+    s, lat = setup()
+    x, y = 1130.0, 1380.0
+    tr = track.Tracker(lat, 640, 512)
+    st = tr.update(s.render(x, y))
+    assert st.locked == (True, True) and not st.conflict
+    p = lat.pitch
+    # the position inside the square now matches, only whole squares are unknown
+    assert grid.wrap(st.u - x / UPP, p) == pytest.approx(0, abs=1.5)
+    assert grid.wrap(st.v - y / UPP, p) == pytest.approx(0, abs=1.5)
