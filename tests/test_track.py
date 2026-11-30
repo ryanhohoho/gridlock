@@ -1,5 +1,7 @@
 import math
+from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 
@@ -108,3 +110,29 @@ def test_first_line_is_taken_from_anywhere():
     # the position inside the square now matches, only whole squares are unknown
     assert grid.wrap(st.u - x / UPP, p) == pytest.approx(0, abs=1.5)
     assert grid.wrap(st.v - y / UPP, p) == pytest.approx(0, abs=1.5)
+
+
+def test_follows_a_pan_over_a_real_capture():
+    # a 400 x 320 window moving over a real fuchs-rosenthal capture, so the
+    # true motion is known exactly while the lines and debris are real
+    img = cv2.cvtColor(cv2.imread(str(Path(__file__).parent / "data" / "fr-protist.jpg")), cv2.COLOR_BGR2GRAY)
+    img = cv2.resize(img, (640, 512), interpolation=cv2.INTER_AREA)
+    w, h = 400, 320
+    rng = np.random.default_rng(1)
+    pos, path = np.array([120.0, 96.0]), []
+    for _ in range(200):
+        pos = np.clip(pos + rng.normal(0, 3, 2), 0, (640 - w - 1, 512 - h - 1))
+        path.append(pos.copy())
+    frames = [cv2.warpAffine(img, np.float32([[1, 0, -x], [0, 1, -y]]), (w, h), flags=cv2.INTER_LINEAR)
+              for x, y in path]
+    lat = grid.calibrate(frames[:4])
+    assert lat.pitch == pytest.approx(235.3, rel=0.02)
+    tr = track.Tracker(lat, w, h)
+    errs = []
+    for (x, y), f in zip(path, frames):
+        st = tr.update(f)
+        du, dv = lat.to_lattice(x - path[0][0], y - path[0][1])
+        if not errs:
+            u0, v0 = st.u - du, st.v - dv
+        errs.append(math.hypot(st.u - u0 - du, st.v - v0 - dv))
+    assert np.median(errs) < 0.5 and max(errs) < 2.0
