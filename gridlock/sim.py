@@ -16,7 +16,7 @@ BUCKET_UM = 100.0
 
 class Slide:
     def __init__(self, chamber, um_per_px, angle_deg=0.6, seed=0, organisms_per_mm2=30.0,
-                 debris_per_mm2=1500.0, line_um=2.0, triple_gap_um=8.0, vignette=0.3, noise=3.0):
+                 debris_per_mm2=1500.0, line_um=2.0, triple_gap_um=8.0, vignette=0.3, noise=3.0, dust=0):
         self.chamber = chamber
         self.um_per_px = float(um_per_px)
         self.angle = math.radians(angle_deg)
@@ -27,6 +27,7 @@ class Slide:
         self.triple_gap_um = triple_gap_um
         self.vignette = vignette
         self.noise = noise
+        self.dust = dust  # dark specks on the sensor, which stay put while the slide moves
         self._cache = {}
         self._grids = {}
 
@@ -42,7 +43,15 @@ class Slide:
             dx = (c * j - s * i) * self.um_per_px
             dy = (s * j + c * i) * self.um_per_px
             r2 = (j * j + i * i) / ((w / 2) ** 2 + (h / 2) ** 2)
-            self._grids[key] = (dx, dy, (1.0 - self.vignette * r2).astype(np.float32))
+            vig = (1.0 - self.vignette * r2).astype(np.float32)
+            if self.dust:
+                rng = np.random.default_rng(self.seed + 991)
+                specks = np.zeros((h, w), np.float32)
+                for _ in range(self.dust):
+                    cv2.circle(specks, (int(rng.uniform(0, w)), int(rng.uniform(0, h))),
+                               int(rng.uniform(3, 12)), float(rng.uniform(0.15, 0.4)), -1, cv2.LINE_AA)
+                vig *= 1.0 - cv2.GaussianBlur(specks, (0, 0), 2.5)
+            self._grids[key] = (dx, dy, vig)
         return self._grids[key]
 
     def to_pixel(self, x_um, y_um, cx_um, cy_um, w, h):
