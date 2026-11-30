@@ -16,13 +16,13 @@ statistics assume, is rarely done by hand for the same reason.
 
 ## Existing tools
 
-Motorized stages know their position but cost more than most teaching and
-field labs can spend on a scope. Freehand mosaicking tools (OpenFlexure's
-stitching, Tessera Live, RT-4M and similar) build a picture of the slide from a
-hand-moved stage, although as far as I can tell they estimate motion from image
-content alone and drift over a large uniform area. A counting chamber is the worst case for them,
-since every square looks the same. I could not find a tool that reports the
-position on the chamber live and ties the counts to it.
+Motorized stages know their position but cost more than most teaching and field
+labs can spend on a scope. Freehand mosaicking tools (OpenFlexure's stitching,
+Tessera Live, RT-4M and similar) build a picture of the slide from a hand-moved
+stage, although as far as I can tell they estimate motion from image content
+alone and drift over a large uniform area. A counting chamber is the worst case
+for them, since every square looks the same. I could not find a tool that
+reports the position on the chamber live and ties the counts to it.
 
 ## Ruled grid as position reference
 
@@ -50,10 +50,10 @@ multiple of the pitch in `u` and in `v`.
 
 `grid.Projector` projects a frame onto both lattice axes by averaging every
 pixel into a 1 px bin along `u` and `v`, using a precomputed index and
-`np.bincount`, which takes about 3 ms for both axes of a 640x512 frame. A ruled line that
-spans the frame becomes one sharp spike in its profile, while organisms and
-noise average out. Bins in the rotated corners hold only a few pixels and are
-masked out.
+`np.bincount`, which takes about 3 ms for both axes of a 640x512 frame. A ruled
+line that spans the frame becomes one sharp spike in its profile, while
+organisms and noise average out. Bins in the rotated corners hold only a few
+pixels and are masked out.
 
 `grid.line_energy` turns a profile into line energy: a high pass with a 5 px
 Gaussian (wider than a line, narrower than a square), squared and lightly
@@ -69,20 +69,19 @@ elongated organism or a diatom chain usually does not.
 
 `grid.estimate_angle` searches for the angle that makes the projections
 sharpest, coarse to fine: 1.5 degree steps over 90 degrees on a quarter size
-frame, then 0.2 and 0.02 degree steps on a half size frame, then 0.01 degree
-on the full frame. The search takes about 0.2 s, and the window runs it on a
+frame, then 0.2 and 0.02 degree steps on a half size frame, then 0.01 degree on
+the full frame. The search takes about 0.2 s, and the window runs it on a
 worker thread so that the live view keeps updating. The angle is only known
 modulo 90 degrees, as the ruling is square.
 
-`grid.estimate_pitch` scans a periodogram of the line energy on both axes
-(|DFT coefficient| over total energy at 800 candidate pitches), then climbs to
-2x and 3x the best pitch while the multiple still explains the lines about as
-well, since a lattice also scores at half and a third of its pitch. The
-periodogram always returns something, so two more checks decide whether a
-pitch is real:
+`grid.estimate_pitch` scans a periodogram of the line energy on both axes (|DFT
+coefficient| over total energy at 800 candidate pitches), then climbs to 2x and
+3x the best pitch while the multiple still explains the lines about as well,
+since a lattice also scores at half and a third of its pitch. The periodogram
+always returns something, so two more checks decide whether a pitch is real:
 
-- every line slot the pitch predicts inside the frame must hold line energy,
-  as half the real pitch fits two lines just as well and only shows as an empty
+- every line slot the pitch predicts inside the frame must hold line energy, as
+  half the real pitch fits two lines just as well and only shows as an empty
   slot halfway between them,
 - at least two separate lines on one axis must sit on the lattice, and a least
   squares fit of `position = phase + k * pitch` over every matched line gives
@@ -117,9 +116,9 @@ position.
 `track.Tracker` estimates motion by phase correlation between consecutive
 frames at half resolution (320x256), after a high pass that removes vignetting
 and uneven light. The peak is searched in a window around the previous
-velocity, with a radius of 0.45 pitch, then refined to subpixel with a
-parabola on each axis. A peak below 0.05 is not trusted, and three in a row
-mark the position as lost.
+velocity, with a radius of 0.45 pitch, then refined to subpixel with a parabola
+on each axis. A peak below 0.05 is not trusted, and three in a row mark the
+position as lost.
 
 Dust on the sensor and marks on the camera optics stay still while the slide
 moves, and pull the correlation towards zero motion. The tracker keeps a slow
@@ -139,8 +138,8 @@ correction = wrap(-phase - u, pitch)
 
 Corrections larger than 0.3 pitch are flagged as conflicts and ignored, as they
 mean the motion estimate or the line fix is wrong. A new tracker starts at an
-arbitrary position, so the first line on each axis is taken whatever
-correction it asks for.
+arbitrary position, so the first line on each axis is taken whatever correction
+it asks for.
 
 ## Relocalization
 
@@ -157,17 +156,17 @@ Focus is the variance of the Laplacian over the variance of the high-passed
 frame, relative to the sharpest recent frame. Only frames with good motion
 update that reference, so that a burst of garbage frames (a bumped cable, a
 hand over the light) cannot raise it. Coverage on the map and new keyframes
-only count frames at 50% focus or better, as an out of focus view is not a
-view that was counted.
+only count frames at 50% focus or better, as an out of focus view is not a view
+that was counted.
 
 ## Square labels + anchoring
 
 The tracker knows the position inside a square exactly but not which square it
 started on. `position.Position` adds a whole-square offset that the user sets
-once by typing the label of the square under the cross (`C12` is row C,
-column 12). The arrow keys move that offset by one square when the readout and
-the view disagree. In the simulator the true start is known and the anchor is
-set automatically.
+once by typing the label of the square under the cross (`C12` is row C, column
+12). The arrow keys move that offset by one square when the readout and the
+view disagree. In the simulator the true start is known and the anchor is set
+automatically.
 
 ## Counting rules
 
@@ -184,9 +183,9 @@ towards the density, meaning a partly scanned square never enters the result.
 
 ## Densities + exact intervals
 
-The density is the total count over the total volume of the finished squares
-or fields (a Fuchs-Rosenthal square holds 0.0125 uL). The interval is the
-exact Garwood interval for a Poisson mean:
+The density is the total count over the total volume of the finished squares or
+fields (a Fuchs-Rosenthal square holds 0.0125 uL). The interval is the exact
+Garwood interval for a Poisson mean:
 
 ```text
 lower = chi2.ppf(alpha / 2, 2n) / 2
@@ -205,10 +204,10 @@ meaning the Poisson interval is too narrow. The report and the window flag it.
 ## Sampling plans
 
 `coverage.random_squares` draws distinct squares and `coverage.random_fields`
-draws non-overlapping field centres, uniform over the ruled area with the
-whole field inside it. Both come from a printed seed so that a plan can be
-repeated or audited. The window shows the next target and directions in
-squares or um, and turns the cross green once the view is on it.
+draws non-overlapping field centres, uniform over the ruled area with the whole
+field inside it. Both come from a printed seed so that a plan can be repeated
+or audited. The window shows the next target and directions in squares or um,
+and turns the cross green once the view is on it.
 
 ## Simulator
 
@@ -250,16 +249,17 @@ debris of a real chamber are enough to lock on, not the accuracy of a live run.
 
 Tracking a 640x512 frame takes about 6.3 ms on an M2 Max MacBook Pro: 3 ms for
 the two projections, about 1 ms for the phase correlation and the rest for
-focus and keyframes. Drawing the window takes about 5 ms more. Camera frames larger
-than 640 px wide are downscaled for analysis, and captures save the full frame.
+focus and keyframes. Drawing the window takes about 5 ms more. Camera frames
+larger than 640 px wide are downscaled for analysis, and captures save the full
+frame.
 
 OpenCV's Cocoa window autoreleases objects that are only freed when an
 Objective-C autorelease pool drains, leading to steady memory growth in a
 Python loop. `app.run` pushes and pops a pool every frame, the same fix as in
-DinoCam. A 5 minute run of the live window on the simulator stayed between
-250 and 270 MB. A 40,000 frame run of the same frame and drawing code without
-the window (44 min of 15 fps video, a mark every 25 frames) rose from 225 MB to
-295 MB over the first 15 minutes as the keyframe LRU and the simulator's bucket
+DinoCam. A 5 minute run of the live window on the simulator stayed between 250
+and 270 MB. A 40,000 frame run of the same frame and drawing code without the
+window (44 min of 15 fps video, a mark every 25 frames) rose from 225 MB to 295
+MB over the first 15 minutes as the keyframe LRU and the simulator's bucket
 cache filled, then stayed flat and ended at 244 MB. Both caches are capped.
 
 ## Limitations
@@ -272,5 +272,6 @@ cache filled, then stayed flat and ended at 244 MB. Both caches are capped.
   seconds until a known view comes back into focus.
 - Calibration needs two ruled lines on one axis in view. At high magnification
   on a Sedgewick-Rafter (1 mm squares) a zoomed out view is needed first.
-- The touching-line rule works on click positions, meaning a cell straddling a line
-  counts by where you click it. Clicking the cell's centre gives the usual rule.
+- The touching-line rule works on click positions, meaning a cell straddling a
+  line counts by where you click it. Clicking the cell's centre gives the usual
+  rule.
