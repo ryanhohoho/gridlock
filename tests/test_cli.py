@@ -30,7 +30,7 @@ def test_report_on_a_saved_session(tmp_path, capsys):
     s.toggle_square(0, 0)
     assert cli.main(["report", str(tmp_path / "s")]) == 0
     out = capsys.readouterr().out
-    assert "1 squares counted" in out and "per mL" in out
+    assert "1 square counted" in out and "per mL" in out
     assert cli.main(["report", str(tmp_path)]) == 1
 
 

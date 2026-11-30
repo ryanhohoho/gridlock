@@ -389,8 +389,9 @@ class App:
 
     def _tallies(self):
         s = self.session
-        unit = "fields" if s.field_um else "squares"
-        lines = [f"{len(s.done)} {unit} done, {self.coverage.total() * 100:.1f}% of the grid seen"]
+        n = len(s.done)
+        unit = ("field" if s.field_um else "square") + ("" if n == 1 else "s")
+        lines = [f"{n} {unit} done, {self.coverage.total() * 100:.1f}% of the grid seen"]
         if self.plan:
             lines.append(f"plan {sum(t.label in s.done for t in self.plan)} of {len(self.plan)}, seed {s.seed}")
         for r in s.report():

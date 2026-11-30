@@ -205,7 +205,8 @@ class Session:
 
     def report_text(self):
         unit = "field" if self.field_um else "square"
-        lines = [f"{self.chamber.name}, {len(self.done)} {unit}s counted, "
+        n = len(self.done)
+        lines = [f"{self.chamber.name}, {n} {unit}{'' if n == 1 else 's'} counted, "
                  f"{self.volume_ml() * 1e3:.4g} uL in total"]
         if self.seed is not None:
             lines.append(f"plan seed {self.seed}")
