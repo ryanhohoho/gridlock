@@ -5,6 +5,7 @@ frame from tests. run() is the OpenCV loop around it.
 """
 
 import ctypes
+import math
 import os
 import subprocess
 import sys
@@ -383,7 +384,7 @@ class App:
         scale = 0.5 * min(1.3, pw / 300)
         y = mh + int(30 * scale / 0.5)
         for line in self._tallies():
-            overlay.text(panel, line, (10, y), scale, overlay.WHITE)
+            overlay.plain(panel, line, (10, y), scale)
             y += int(24 * scale / 0.5)
 
     def _tallies(self):
@@ -394,13 +395,21 @@ class App:
             lines.append(f"plan {sum(t.label in s.done for t in self.plan)} of {len(self.plan)}, seed {s.seed}")
         for r in s.report():
             if "per_ml" in r:
-                lines.append(f"{r['kind']}: {r['count']}, {r['per_ml']:.3g} /mL")
-                lines.append(f"  {round(s.conf * 100)}% CI {r['low']:.3g} to {r['high']:.3g}")
+                lines.append(f"{r['kind']}: {r['count']}, {per_ml(r['per_ml'])} per mL")
+                lines.append(f"  {round(s.conf * 100)}% CI {per_ml(r['low'])} to {per_ml(r['high'])}")
                 if r.get("p_clumped", 1.0) < 0.05:
                     lines.append("  clumped, mix the sample")
             else:
                 lines.append(f"{r['kind']}: {r['count']} marked")
         return lines
+
+
+def per_ml(v):
+    # three significant figures with thousands separators, easier to copy than 2.4e+05
+    if v == 0:
+        return "0"
+    mag = int(math.floor(math.log10(abs(v))))
+    return f"{round(v, 2 - mag):,.{max(0, 2 - mag)}f}"
 
 
 # opencv's cocoa window autoreleases every image it shows, and a python loop

@@ -153,3 +153,11 @@ def test_render_in_every_mode(tmp_path, size):
     img = a.render(*size)
     assert img.shape == (size[1], size[0], 3)
     assert img.std() > 5
+
+
+def test_per_ml_format():
+    assert app.per_ml(0) == "0"
+    assert app.per_ml(241234.5) == "241,000"
+    assert app.per_ml(49512.0) == "49,500"
+    assert app.per_ml(12.34) == "12.3"
+    assert app.per_ml(0.012345) == "0.0123"

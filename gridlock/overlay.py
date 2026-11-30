@@ -16,8 +16,14 @@ KIND_COLOURS = [(60, 60, 255), (255, 170, 40), (60, 230, 60), (230, 70, 230), (4
 
 def text(img, s, org, scale=0.55, colour=WHITE, thick=1):
     x, y = int(org[0]), int(org[1])
-    cv2.putText(img, s, (x, y), FONT, scale, (0, 0, 0), thick + 3, cv2.LINE_AA)
+    # the outline is the same text shifted around, as a thicker stroke also makes it wider
+    for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, 2)):
+        cv2.putText(img, s, (x + dx, y + dy), FONT, scale, (0, 0, 0), thick, cv2.LINE_AA)
     cv2.putText(img, s, (x, y), FONT, scale, colour, thick, cv2.LINE_AA)
+
+
+def plain(img, s, org, scale=0.55, colour=WHITE):
+    cv2.putText(img, s, (int(org[0]), int(org[1])), FONT, scale, colour, 1, cv2.LINE_AA)
 
 
 def band(img, lines, scale=0.55, colour=WHITE):
