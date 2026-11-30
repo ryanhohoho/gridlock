@@ -194,7 +194,8 @@ class Session:
         for kind in [None] + (self.kinds if len(self.kinds) > 1 else []):
             per = self.counts(kind)
             n = sum(per.values())
-            row = {"kind": kind or "all", "count": n, "units": len(per), "volume_ml": vol}
+            marked = sum(1 for m in self.marks if kind is None or m.kind == kind)
+            row = {"kind": kind or "all", "count": n, "marked": marked, "units": len(per), "volume_ml": vol}
             if vol > 0:
                 row["per_ml"], row["low"], row["high"] = stats.density(n, vol, self.conf)
             disp = stats.dispersion(list(per.values()))
@@ -213,7 +214,7 @@ class Session:
         pct = round(self.conf * 100)
         for r in self.report():
             if "per_ml" not in r:
-                lines.append(f"{r['kind']}: {r['count']} marked, no {unit}s finished yet")
+                lines.append(f"{r['kind']}: {r['marked']} marked, no {unit}s finished yet")
                 continue
             lines.append(f"{r['kind']}: {r['count']} counted, {r['per_ml']:.4g} per mL "
                          f"({pct}% CI {r['low']:.4g} to {r['high']:.4g})")

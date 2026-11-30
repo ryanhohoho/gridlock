@@ -137,3 +137,12 @@ def test_open_folder_rebuilds_the_session(tmp_path):
 def test_open_folder_keeps_the_triple_lines(tmp_path):
     new(tmp_path).add(10, 10)
     assert session.open_folder(str(tmp_path / "s")).chamber == FR
+
+
+def test_report_before_any_square_is_done(tmp_path):
+    s = new(tmp_path)
+    s.add(10, 10)
+    s.add(300, 10)
+    row = s.report()[0]
+    assert row["count"] == 0 and row["marked"] == 2
+    assert "2 marked, no squares finished yet" in s.report_text()

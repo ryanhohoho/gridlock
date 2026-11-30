@@ -420,7 +420,7 @@ class App:
                 if r.get("p_clumped", 1.0) < 0.05:
                     lines.append("  clumped, mix the sample")
             else:
-                lines.append(f"{r['kind']}: {r['count']} marked")
+                lines.append(f"{r['kind']}: {r['marked']} marked, none done yet")
         return lines
 
 
