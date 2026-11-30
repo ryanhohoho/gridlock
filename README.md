@@ -148,7 +148,7 @@ labels.
 | Sedgewick-Rafter, 2.6 um/px, grid lock | 3.3 um | 7.8 um | 0.1% |
 
 Wrong square only counts frames whose centre is at least 5 um from a ruled
-line. On a pan over a real Fuchs-Rosenthal capture the median error is 0.18 px.
+line. On a pan over a real Fuchs-Rosenthal capture the median error is 0.4 px.
 Tracking takes about 6.3 ms per 640x512 frame on an M2 Max MacBook Pro, and the
 window about 5 ms more for drawing.
 
