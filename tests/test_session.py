@@ -119,3 +119,21 @@ def test_files_are_plain_csv(tmp_path):
         rows = list(csv.DictReader(f))
     assert rows[0]["kind"] == "cell" and float(rows[0]["x_um"]) == 10
     assert not any(n.endswith(".tmp") for n in os.listdir(tmp_path / "s"))
+
+
+def test_open_folder_rebuilds_the_session(tmp_path):
+    custom = chamber.get("custom", pitch_um=100, depth_um=100, cols=10, rows=10)
+    s = session.Session(custom, str(tmp_path / "c"), kinds=("x", "y"), field_um=(50, 50), seed=3)
+    s.add(40, 40, "y")
+    s.finish_field(40, 40, "field 1")
+    again = session.open_folder(str(tmp_path / "c"))
+    assert again.chamber.pitch_um == 100 and again.chamber.cols == 10
+    assert again.field_um == (50, 50) and again.seed == 3
+    assert again.counts() == {"field 1": 1}
+    with pytest.raises(ValueError, match="not a gridlock session"):
+        session.open_folder(str(tmp_path))
+
+
+def test_open_folder_keeps_the_triple_lines(tmp_path):
+    new(tmp_path).add(10, 10)
+    assert session.open_folder(str(tmp_path / "s")).chamber == FR

@@ -13,7 +13,7 @@ import time
 from dataclasses import asdict, dataclass
 
 from . import stats
-from .chamber import UM3_PER_ML
+from .chamber import UM3_PER_ML, Chamber
 
 MARKS = "marks.csv"
 UNITS = "done.csv"
@@ -248,6 +248,9 @@ class Session:
             "chamber": self.chamber.name,
             "pitch_um": self.chamber.pitch_um,
             "depth_um": self.chamber.depth_um,
+            "cols": self.chamber.cols,
+            "rows": self.chamber.rows,
+            "major_every": self.chamber.major_every,
             "kinds": self.kinds,
             "field_um": list(self.field_um) if self.field_um else None,
             "seed": self.seed,
@@ -285,3 +288,16 @@ class Session:
                 for r in csv.DictReader(f):
                     self.captures.append(Capture(r["file"], float(r["x_um"]), float(r["y_um"]), r["square"],
                                                  float(r["focus"]), r["locked"] == "True", float(r["t"])))
+
+
+def open_folder(folder):
+    """Reopens a session folder with the chamber and settings it was started with."""
+    path = os.path.join(folder, SUMMARY)
+    if not os.path.exists(path):
+        raise ValueError(f"{folder} is not a gridlock session, it has no {SUMMARY}")
+    with open(path) as f:
+        meta = json.load(f)
+    ch = Chamber(meta["chamber"], meta["pitch_um"], meta["depth_um"], meta["cols"], meta["rows"],
+                 meta.get("major_every", 0))
+    field = tuple(meta["field_um"]) if meta["field_um"] else None
+    return Session(ch, folder, kinds=meta["kinds"], field_um=field, seed=meta["seed"])
