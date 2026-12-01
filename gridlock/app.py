@@ -374,7 +374,7 @@ class App:
         if self.mode == "anchor":
             return f"Square under the cross (like C12): {self.typed}_   Enter = A1"
         if self.state.status == "lost":
-            return "Lost. Move back over a square you have already seen"
+            return "Lost. Move back over a square that was already viewed"
         if not self.state.sharp:
             return "Out of focus, coverage paused"
         if t is None:
