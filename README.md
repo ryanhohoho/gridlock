@@ -1,18 +1,18 @@
 # gridlock (counting chamber position tracking)
 
-Live position tracking for hand counts on a counting chamber. gridlock reads
-the camera on the microscope, locks onto the chamber's own ruled grid, and
-reports which square is under the view while you move the stage by hand.
-Clicked organisms stay attached to the chamber as the view moves so that
-nothing is counted twice across views, and the counted squares or fields give
-a density per mL with an exact Poisson interval.
+Live position tracking for hand counts on a counting chamber. gridlock finds
+the chamber's ruled lines in the microscope camera picture and uses them to
+label the square in view as the user moves the stage by hand. Each clicked
+organism is saved at its position on the chamber, so clicking it again from
+another view does nothing. When the count is finished, gridlock gives the
+density per mL with an exact Poisson interval.
 
 ![gridlock on a Fuchs-Rosenthal chamber](docs/images/live-window.jpg)
 
-The map on the right shows what has been seen in focus (blue), the squares
-marked done (green) and the current view (white). The square outline on the
-live view is drawn from the tracked position, and sits on the ruled lines when
-the lock is right.
+The map on the right shows the areas seen in focus (blue), the squares marked
+done (green) and the current view (white). gridlock draws the square outline on
+the live view from the tracked position, so the outline should sit on the ruled
+lines when the lock is correct.
 
 ## Layout
 
@@ -42,8 +42,8 @@ python3 -m venv .venv
 .venv/bin/pip install .
 ```
 
-To try it without a microscope, on a simulated Fuchs-Rosenthal chamber that you
-move with `i` `j` `k` `l`:
+To try it without a microscope on a simulated Fuchs-Rosenthal chamber (moved
+with `i` `j` `k` `l`):
 
 ```sh
 .venv/bin/gridlock sim --drive
@@ -58,8 +58,8 @@ To count from the camera on the microscope:
 .venv/bin/gridlock live --fields 10 --field-um 450      # 10 random 450 um fields
 ```
 
-Every count writes a session folder (`sessions/<date>_<time>` by default). The
-other commands work on those or on recordings:
+Each count is saved to a session folder (`sessions/<date>_<time>` by default).
+The other commands read those folders or recorded videos:
 
 ```sh
 .venv/bin/gridlock replay sweep.mp4          # same window on a recorded video
@@ -107,16 +107,16 @@ Options shared by `live`, `sim` and `replay`:
 .venv/bin/python -m pytest -q
 ```
 
-The tests run the tracker on the simulator against its ground truth, and on
+The tests check the tracker against the simulator's ground truth and against
 two real Fuchs-Rosenthal captures in `tests/data` (angle and pitch, and a pan
-with known motion). The app tests drive the window logic frame by frame with no
-window open, from calibration to a click landing on a simulated organism.
+with known motion). The app tests step through the window logic frame by frame
+with no window open, from calibration to a click on a simulated organism.
 
 ## CI
 
 GitHub Actions (`.github/workflows/python.yml`) installs the package and runs
 the tests on Ubuntu and macOS for Python 3.10 and 3.13, then runs a short
-`gridlock bench` so that a change that hurts the tracking shows in the log.
+`gridlock bench` to show any drop in tracking accuracy in the log.
 
 ## Chambers
 
@@ -130,16 +130,16 @@ The improved Neubauer is not supported, as its ruling mixes 1, 0.25, 0.2 and
 0.05 mm squares with no single lattice to lock onto.
 
 Squares are labelled with a row letter and a column number (`C12` is row 3,
-column 12) in the camera's orientation. Rows run down the camera image and
-columns run right, meaning a camera mounted at 90 degrees also rotates the
+column 12) in the camera's orientation. Since rows run down the camera image
+and columns run to the right, a camera mounted at 90 degrees also rotates the
 labels.
 
 ## Accuracy
 
 ![Tracking error against the simulator](docs/images/bench.png)
 
-`docs/figures.py` makes this figure from `gridlock.bench` (3000 frames at
-15 fps of a hand driven path with pauses and fast slews):
+I made this figure with `docs/figures.py` from `gridlock.bench` (3000 frames
+at 15 fps of a hand-driven path with pauses and fast slews):
 
 | Run | Median | 95th percentile | Wrong square |
 |---|---|---|---|
@@ -149,8 +149,8 @@ labels.
 
 Wrong square only counts frames whose centre is at least 5 um from a ruled
 line. On a pan over a real Fuchs-Rosenthal capture the median error is 0.4 px.
-Tracking takes about 6.3 ms per 640x512 frame on an M2 Max MacBook Pro, and the
-window about 5 ms more for drawing.
+On an M2 Max MacBook Pro, tracking takes about 6.3 ms per 640x512 frame.
+Drawing the window adds about 5 ms.
 
 ## Session files
 
@@ -171,9 +171,9 @@ click.
 
 Dino-Lites that show up as webcams work through `live`. The older AM413T/AM423X
 family needs the userspace driver from
-[DinoCam](https://github.com/ryanhohoho/dinocam): put `dinolite.py` on
-`PYTHONPATH` and run `gridlock live --dinolite`. The driver is GPL-2.0 and is
-not bundled here.
+[DinoCam](https://github.com/ryanhohoho/dinocam). Put `dinolite.py` on
+`PYTHONPATH` and run `gridlock live --dinolite`. The driver is GPL-2.0, so it
+is not bundled here.
 
 ## License
 
