@@ -2,10 +2,10 @@
 
 Live position tracking for hand counts on a counting chamber. gridlock finds
 the chamber's ruled lines in the microscope camera picture and uses them to
-label the square in view as the user moves the stage by hand. Each clicked
-organism is saved at its position on the chamber, so clicking it again from
-another view does nothing. When the count is finished, gridlock gives the
-density per mL with an exact Poisson interval.
+label the square in view as you move the stage by hand. Each organism you
+click is saved at its position on the chamber, so clicking it again from
+another view does nothing. When you finish, gridlock gives the density per mL
+with an exact Poisson interval.
 
 ![gridlock on a Fuchs-Rosenthal chamber](docs/images/live-window.jpg)
 
@@ -42,8 +42,8 @@ python3 -m venv .venv
 .venv/bin/pip install .
 ```
 
-To try it without a microscope on a simulated Fuchs-Rosenthal chamber (moved
-with `i` `j` `k` `l`):
+To try it without a microscope, on a simulated Fuchs-Rosenthal chamber that you
+move with `i` `j` `k` `l`:
 
 ```sh
 .venv/bin/gridlock sim --drive

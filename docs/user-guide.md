@@ -1,11 +1,10 @@
 # Counting With gridlock
 
 These instructions are for counting organisms on a Fuchs-Rosenthal or
-Sedgewick-Rafter chamber with a camera on the microscope. gridlock tracks which
-square is in view while the stage is moved by hand. Each clicked organism is
-saved at its position on the chamber, and the density per mL is given at the
-end of the count. It replaces the paper tally sheet and keeps track of the
-current square.
+Sedgewick-Rafter chamber with a camera on the microscope. gridlock keeps track
+of which square you are looking at while you move the stage by hand, remembers
+every organism you click, and gives the density per mL when you are done. It
+replaces the paper tally sheet and the "which square was I on" problem.
 
 ## Part 1. Ensure This Is the Right Setup
 
@@ -39,7 +38,7 @@ current square.
 
 1. Load the chamber and put it on the stage with the ruled area in view.
 2. Plug in the camera and wait about 5 seconds so the computer can detect it.
-3. Run one of these, depending on the chamber and what is being counted:
+3. Run one of these, depending on your chamber and what you count:
 
    ```sh
    .venv/bin/gridlock live
@@ -64,7 +63,7 @@ from the wrong camera (for example the laptop's own webcam), quit and add
    directions lock.
 4. Type the label of the square under the yellow cross, then press **Enter**.
    Labels are a row letter then a column number, with A1 at the top left of the
-   ruled area as seen in the picture. Press **Enter** on its own when starting
+   ruled area as seen in the picture. Press **Enter** on its own if you started
    on A1.
 5. The top line now shows the square, its position in um, and the lock. A
    white outline is drawn around the current square.
@@ -75,13 +74,13 @@ from the wrong camera (for example the laptop's own webcam), quit and add
 ## Part 5. Marking Organisms
 
 1. Click on each organism in the picture. A coloured circle stays on it while
-   the stage moves.
-2. Press **1** to **9** to switch which kind the next clicks are, if gridlock
-   was started with `--kinds`. The top line displays the current kind.
+   you move the stage.
+2. Press **1** to **9** to switch which kind the next clicks are, if you
+   started with `--kinds`. The top line displays the current kind.
 3. Right click on a circle to remove it, or press **U** to undo the last one.
 
-Clicking an organism that is already marked does nothing, so every organism in
-each view can be clicked without counting anything twice.
+Clicking an organism that is already marked does nothing, so you can click
+everything you see in each view without counting anything twice.
 
 ## Part 6. Finishing Squares and Fields
 
@@ -90,7 +89,7 @@ each view can be clicked without counting anything twice.
 2. Press **D**. The square turns green on the map and the outline turns
    green.
 3. Move to the next square and repeat. Press **D** again on a green square if
-   it was marked by mistake.
+   you marked it by mistake.
 
 Only squares marked done are used for the density, so a half-counted square
 never changes the result.
@@ -98,7 +97,7 @@ never changes the result.
 ## Part 7. Random Sampling Plans
 
 Counting randomly chosen squares or fields avoids picking the busy-looking
-ones. gridlock picks them and displays directions to each one.
+ones. gridlock picks them for you and guides you to each one.
 
 1. Start with a plan, for example 10 random squares:
 
@@ -115,11 +114,10 @@ ones. gridlock picks them and displays directions to each one.
 2. The bottom of the picture displays the next target and the directions to it,
    like "Next C12: 2 right, 1 up". Plan targets are outlined on the map, with
    the next one in yellow.
-3. The cross turns green once the view reaches the target. Count it and press
-   **D**.
+3. The cross turns green when you reach the target. Count it and press **D**.
 4. For fields, count only inside the yellow frame drawn on the picture.
 
-The terminal prints the plan's seed when gridlock starts. Write it in the lab
+The terminal prints the plan's seed when gridlock starts. Write it in your lab
 notebook, as `--seed` with that number gives the same plan again.
 
 ## Part 8. Reports and Session Files
@@ -165,7 +163,7 @@ name, for example `--session sessions/2026-11-30_141203`.
 | "No camera at index 0" | Check the camera cable, wait 5 seconds and start again. Try `--camera 1` if the computer has more than one camera. |
 | It stays on "looking for the ruled grid" | Focus on the lines, not the organisms. Turn the light down if the lines look washed out. Use a lower objective if fewer than two lines are in view. |
 | The square label is one square off | Press the arrow keys until the label matches, or press **A** and type the square again. |
-| The top line says "lost" | Move back over a square that was already viewed and hold still. The position should come back within a second or two. |
+| The top line says "lost" | Move back over a square you have already looked at and hold still. The position should come back within a second or two. |
 | "Out of focus, coverage paused" | Refocus. Marks still work, although the map only fills in from sharp views. |
 | Circles are not on the organisms after moving | The lock is wrong. Press **G**, wait for the grid, and type the current square again. |
 | Pressing keys does nothing | Click once on the picture so the gridlock window is selected. |
@@ -173,14 +171,13 @@ name, for example `--session sessions/2026-11-30_141203`.
 | Changed objectives | Press **G** so that gridlock measures the new scale, then type the current square. |
 
 Please be advised that moving the stage very fast (a full square in a fraction
-of a second) can lose the position. The position should recover after slowing
-down and passing over a square that was already viewed. Since the squares are
-labelled as seen in the camera picture, a camera turned sideways also turns the
-labels.
+of a second) can lose the position. Slow down and pass over a square you have
+already seen, and it should recover. The squares are labelled as seen in the
+camera picture, and a camera turned sideways also turns the labels.
 
 For support, please [open an issue](https://github.com/ryanhohoho/gridlock/issues)
 on GitHub.
 
-Hope the tool works well in the lab!
+Hope the tool works for you!
 
 Ryan Ho

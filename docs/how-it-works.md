@@ -291,5 +291,5 @@ not grow after they filled. The run ended at 244 MB.
 - Calibration needs two ruled lines on one axis in view. At high magnification
   on a Sedgewick-Rafter (1 mm squares), calibrate on a zoomed out view first.
 - The touching-line rule works on click positions, so a cell straddling a line
-  counts by where it is clicked. Clicking the centre of the cell gives the
-  usual rule.
+  counts by where you click it. Clicking the centre of the cell gives the usual
+  rule.
